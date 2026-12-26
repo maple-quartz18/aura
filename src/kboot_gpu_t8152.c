@@ -128,6 +128,12 @@ static bool qualify_text(const struct gpu_profile *profile, unsigned role,
     u8 digest[32];
     aura_sha256(copy, profile->text_size, digest);
     valid = !memcmp(digest, profile->digest, sizeof(digest));
+    /* UUID was checked against the ADT iop nub before entering this function.
+     * The digest is measured from the in-memory TEXT after normalization. */
+    printf("GPU: %s ADT UUID=%s TEXT-normalized SHA256=", profile->role, profile->uuid);
+    for (size_t i = 0; i < sizeof(digest); i++)
+        printf("%02x", digest[i]);
+    printf(" %s\n", valid ? "match" : "mismatch");
 out:
     free(copy);
     return valid;
